@@ -1,0 +1,79 @@
+month,tracking_location,account_code,account_name,account_type,amount
+2026-01,Amazon FBA,201,Sales - Amazon,Revenue,16297.85
+2026-01,Amazon FBA,310,Cost of Goods Sold,Direct Costs,5915.60
+2026-01,Amazon FBA,405,Amazon Selling Fees,Expense,4408.68
+2026-01,Brisbane,200,Sales - Shopify,Revenue,40281.05
+2026-01,Brisbane,310,Cost of Goods Sold,Direct Costs,16203.40
+2026-01,Brisbane,404,Merchant Fees,Expense,943.04
+2026-01,Brisbane,477,Wages - Warehouse,Expense,12793.44
+2026-01,Brisbane,478,Superannuation,Expense,1535.21
+2026-01,Melbourne,200,Sales - Shopify,Revenue,30169.04
+2026-01,Melbourne,310,Cost of Goods Sold,Direct Costs,12063.10
+2026-01,Melbourne,404,Merchant Fees,Expense,718.26
+2026-01,Melbourne,477,Wages - Warehouse,Expense,20592.37
+2026-01,Melbourne,478,Superannuation,Expense,2471.08
+2026-02,Amazon FBA,201,Sales - Amazon,Revenue,14049.08
+2026-02,Amazon FBA,310,Cost of Goods Sold,Direct Costs,5125.70
+2026-02,Amazon FBA,405,Amazon Selling Fees,Expense,3821.36
+2026-02,Brisbane,200,Sales - Shopify,Revenue,33282.02
+2026-02,Brisbane,310,Cost of Goods Sold,Direct Costs,13435.30
+2026-02,Brisbane,404,Merchant Fees,Expense,797.30
+2026-02,Brisbane,477,Wages - Warehouse,Expense,11578.98
+2026-02,Brisbane,478,Superannuation,Expense,1389.48
+2026-02,Melbourne,200,Sales - Shopify,Revenue,29785.83
+2026-02,Melbourne,310,Cost of Goods Sold,Direct Costs,11923.70
+2026-02,Melbourne,404,Merchant Fees,Expense,711.96
+2026-02,Melbourne,477,Wages - Warehouse,Expense,18695.38
+2026-02,Melbourne,478,Superannuation,Expense,2243.44
+2026-03,Amazon FBA,201,Sales - Amazon,Revenue,15625.71
+2026-03,Amazon FBA,310,Cost of Goods Sold,Direct Costs,5792.00
+2026-03,Amazon FBA,405,Amazon Selling Fees,Expense,2380.63
+2026-03,Brisbane,200,Sales - Shopify,Revenue,41901.58
+2026-03,Brisbane,310,Cost of Goods Sold,Direct Costs,16508.90
+2026-03,Brisbane,404,Merchant Fees,Expense,985.08
+2026-03,Brisbane,477,Wages - Warehouse,Expense,12596.36
+2026-03,Brisbane,478,Superannuation,Expense,1511.56
+2026-03,Melbourne,200,Sales - Shopify,Revenue,35403.65
+2026-03,Melbourne,310,Cost of Goods Sold,Direct Costs,14276.10
+2026-03,Melbourne,404,Merchant Fees,Expense,2681.13
+2026-03,Melbourne,477,Wages - Warehouse,Expense,20539.16
+2026-03,Melbourne,478,Superannuation,Expense,2464.70
+2026-04,Amazon FBA,201,Sales - Amazon,Revenue,13075.48
+2026-04,Amazon FBA,310,Cost of Goods Sold,Direct Costs,4804.50
+2026-04,Amazon FBA,405,Amazon Selling Fees,Expense,3685.95
+2026-04,Brisbane,200,Sales - Shopify,Revenue,37619.53
+2026-04,Brisbane,310,Cost of Goods Sold,Direct Costs,15067.00
+2026-04,Brisbane,404,Merchant Fees,Expense,888.42
+2026-04,Brisbane,477,Wages - Warehouse,Expense,12323.43
+2026-04,Brisbane,478,Superannuation,Expense,1478.81
+2026-04,Melbourne,200,Sales - Shopify,Revenue,36350.79
+2026-04,Melbourne,310,Cost of Goods Sold,Direct Costs,14705.30
+2026-04,Melbourne,404,Merchant Fees,Expense,873.20
+2026-04,Melbourne,477,Wages - Warehouse,Expense,20226.28
+2026-04,Melbourne,478,Superannuation,Expense,2427.15
+2026-05,Amazon FBA,201,Sales - Amazon,Revenue,15018.40
+2026-05,Amazon FBA,310,Cost of Goods Sold,Direct Costs,5672.30
+2026-05,Amazon FBA,405,Amazon Selling Fees,Expense,4079.47
+2026-05,Brisbane,200,Sales - Shopify,Revenue,41764.84
+2026-05,Brisbane,310,Cost of Goods Sold,Direct Costs,16859.70
+2026-05,Brisbane,404,Merchant Fees,Expense,1002.69
+2026-05,Brisbane,477,Wages - Warehouse,Expense,11986.11
+2026-05,Brisbane,478,Superannuation,Expense,1438.33
+2026-05,Melbourne,200,Sales - Shopify,Revenue,34749.28
+2026-05,Melbourne,310,Cost of Goods Sold,Direct Costs,14295.60
+2026-05,Melbourne,404,Merchant Fees,Expense,846.70
+2026-05,Melbourne,477,Wages - Warehouse,Expense,20008.79
+2026-05,Melbourne,478,Superannuation,Expense,2401.06
+2026-06,Amazon FBA,201,Sales - Amazon,Revenue,14767.61
+2026-06,Amazon FBA,310,Cost of Goods Sold,Direct Costs,5677.30
+2026-06,Amazon FBA,405,Amazon Selling Fees,Expense,4034.97
+2026-06,Brisbane,200,Sales - Shopify,Revenue,38749.45
+2026-06,Brisbane,310,Cost of Goods Sold,Direct Costs,15495.70
+2026-06,Brisbane,404,Merchant Fees,Expense,931.72
+2026-06,Brisbane,477,Wages - Warehouse,Expense,11994.60
+2026-06,Brisbane,478,Superannuation,Expense,1439.35
+2026-06,Melbourne,200,Sales - Shopify,Revenue,34078.36
+2026-06,Melbourne,310,Cost of Goods Sold,Direct Costs,13360.00
+2026-06,Melbourne,404,Merchant Fees,Expense,803.21
+2026-06,Melbourne,477,Wages - Warehouse,Expense,18739.35
+2026-06,Melbourne,478,Superannuation,Expense,2248.72
