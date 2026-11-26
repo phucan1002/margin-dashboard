@@ -1,0 +1,19 @@
+name: southbank_analytics
+version: "0.1.0"
+config-version: 2
+
+profile: southbank_analytics
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+analysis-paths: ["analyses"]
+snapshot-paths: ["snapshots"]
+
+clean-targets: ["target", "dbt_packages"]
+
+models:
+  southbank_analytics:
+    staging:
+      +materialized: view

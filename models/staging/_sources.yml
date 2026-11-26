@@ -1,0 +1,31 @@
+version: 2
+
+# Raw CSVs are read in place (no load step) via dbt-duckdb's external_location.
+# {name} is replaced by each table's name. Every column is read as VARCHAR
+# (all_varchar=true) so that no type or date format is auto-detected by DuckDB;
+# staging models cast explicitly. DuckDB-only: on Azure SQL these sources will be
+# real tables loaded separately, and external_location is ignored.
+
+sources:
+  - name: raw
+    description: Raw system exports (Shopify, Stripe, Amazon, Deputy, payroll). Read-only.
+    config:
+      meta:
+        external_location: "read_csv('data/raw/{name}.csv', header=true, all_varchar=true)"
+    tables:
+      - name: amazon_settlement
+      - name: deputy_timesheets
+      - name: employees
+      - name: payroll_lines
+      - name: products
+      - name: shopify_order_lines
+      - name: shopify_refunds
+      - name: stripe_balance_transactions
+
+  - name: client_records
+    description: Client's own records. xero_profit_and_loss is the source of truth for reconciliation. Read-only.
+    config:
+      meta:
+        external_location: "read_csv('data/client_records/{name}.csv', header=true, all_varchar=true)"
+    tables:
+      - name: xero_profit_and_loss

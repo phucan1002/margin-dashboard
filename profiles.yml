@@ -1,0 +1,14 @@
+# Local development profile. Contains no secrets: the dev target is a local DuckDB file.
+# A future Azure SQL target must read credentials from environment variables, e.g.
+#   password: "{{ env_var('AZURE_SQL_PASSWORD') }}"
+# Never write credentials into this file.
+#
+# dbt finds this file when run from the repo root with:
+#   $env:DBT_PROFILES_DIR = "."
+southbank_analytics:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: data/warehouse.duckdb
+      threads: 4
