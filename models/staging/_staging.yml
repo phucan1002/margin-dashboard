@@ -1,0 +1,16 @@
+version: 2
+
+models:
+  - name: stg_shopify__order_lines
+    description: >
+      Shopify order lines, one row per line_id. Exact duplicate rows from the export
+      are removed; all columns cast from text. Prices are GST-inclusive in the source.
+    columns:
+      - name: line_id
+        data_tests:
+          - unique
+          - not_null
+      - name: order_date
+        description: Order date in Melbourne time, from created_at_utc.
+        data_tests:
+          - not_null

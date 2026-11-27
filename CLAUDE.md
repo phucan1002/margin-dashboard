@@ -28,6 +28,14 @@ Portfolio project for a Fulfilment Engineer role: a margin analytics platform fo
 
 Never edit files in `data/` by hand. Fix data problems in the transformation layer, not the source.
 
+### Data rules
+
+- **Money rounding:** money read from a source is `DECIMAL(10,2)`. Money derived by
+  calculation (e.g. ex-GST = inc-GST / 1.1) is `DECIMAL(18,6)` and is **not rounded per
+  line**. Round to 2 decimals only in the final reporting models, after summing. Xero sums
+  unrounded line values and rounds only the monthly total; rounding each line first made
+  the Shopify ex-GST total 49 cents short (451,980.26 vs 451,980.75).
+
 ## Stack
 
 - **DuckDB** – local warehouse
