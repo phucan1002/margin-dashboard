@@ -14,3 +14,131 @@ models:
         description: Order date in Melbourne time, from created_at_utc.
         data_tests:
           - not_null
+
+  - name: stg_shopify__refunds
+    description: Shopify refunds, one row per refund_id. Amounts positive and GST-inclusive as exported.
+    columns:
+      - name: refund_id
+        data_tests:
+          - unique
+          - not_null
+      - name: line_id
+        description: The refunded order line.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_shopify__order_lines')
+                field: line_id
+      - name: refund_date
+        description: Refund date in Melbourne time, from processed_at_utc.
+        data_tests:
+          - not_null
+
+  - name: stg_stripe__balance_transactions
+    description: >
+      Stripe balance transactions, one row per transaction_id. Amounts converted from
+      cents to dollars; signs as exported.
+    columns:
+      - name: transaction_id
+        data_tests:
+          - unique
+          - not_null
+      - name: transaction_type
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['charge', 'refund', 'payout']
+      - name: transaction_date
+        description: Transaction date in Melbourne time, from created_at_utc (Unix seconds).
+        data_tests:
+          - not_null
+
+  - name: stg_amazon__settlement
+    description: >
+      Amazon settlement amount lines. One row per order × sku × transaction_type ×
+      amount_description. Amounts keep Amazon's signs.
+    columns:
+      - name: settlement_line_id
+        description: Built key - order_id|sku|transaction_type|amount_description.
+        data_tests:
+          - unique
+          - not_null
+      - name: posted_date
+        data_tests:
+          - not_null
+
+  - name: stg_employees
+    description: >
+      Employees, one row per employee_id. current_location is the location at export
+      time only - NOT historical (e.g. E007's location history is missing).
+    columns:
+      - name: employee_id
+        data_tests:
+          - unique
+          - not_null
+
+  - name: stg_deputy__timesheets
+    description: >
+      Deputy timesheets, one row per timesheet_id. All statuses kept; filtering to paid
+      timesheets happens downstream.
+    columns:
+      - name: timesheet_id
+        data_tests:
+          - unique
+          - not_null
+      - name: employee_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_employees')
+                field: employee_id
+      - name: status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['APPROVED', 'PENDING', 'REJECTED']
+      - name: paid_minutes
+        description: Minutes between start_time and end_time, minus break_minutes.
+        data_tests:
+          - not_null
+
+  - name: stg_payroll__lines
+    description: >
+      Payroll lines, one row per pay run × employee × earnings type. hours and rate
+      are NULL on SUPER lines.
+    columns:
+      - name: payroll_line_id
+        description: Built key - pay_run_id|employee_id|earnings_type.
+        data_tests:
+          - unique
+          - not_null
+      - name: employee_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_employees')
+                field: employee_id
+
+  - name: stg_products
+    description: Products, one row per sku. Current price and cost only.
+    columns:
+      - name: sku
+        data_tests:
+          - unique
+          - not_null
+
+  - name: stg_xero__profit_and_loss
+    description: >
+      Client's Xero P&L, one row per month × location × account. Source of truth for
+      reconciliation.
+    columns:
+      - name: xero_line_id
+        description: Built key - month|location|account_code.
+        data_tests:
+          - unique
+          - not_null
