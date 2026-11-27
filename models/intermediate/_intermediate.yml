@@ -1,0 +1,52 @@
+version: 2
+
+models:
+  - name: int_sales_events
+    description: >
+      Every revenue event from Shopify and Amazon, one row per sale line, refund or
+      Amazon Principal line. Money ex GST, unrounded. Refunds carry negative revenue
+      and quantity.
+    columns:
+      - name: location
+        description: Melbourne, Brisbane or Amazon FBA.
+        data_tests:
+          - not_null
+
+  - name: int_channel_fees
+    description: >
+      Channel fees: Stripe charge fees (account 404, location of the order) and Amazon
+      ItemFees (account 405, Amazon FBA). Positive = cost; refunded fees are negative.
+    columns:
+      - name: source_ref
+        description: Stripe transaction_id or Amazon settlement_line_id. Unique, so no fee is counted twice.
+        data_tests:
+          - unique
+          - not_null
+      - name: location
+        data_tests:
+          - not_null
+      - name: fee_amount
+        data_tests:
+          - not_null
+
+  - name: int_labour_cost_by_shift
+    description: >
+      Labour cost per APPROVED timesheet: wages with weekend multiplier, plus super.
+      Location is where the shift was worked (from the timesheet).
+    columns:
+      - name: timesheet_id
+        data_tests:
+          - unique
+          - not_null
+      - name: location
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Melbourne', 'Brisbane']
+      - name: hourly_rate
+        data_tests:
+          - not_null
+      - name: multiplier
+        data_tests:
+          - not_null

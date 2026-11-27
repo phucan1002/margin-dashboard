@@ -1,0 +1,24 @@
+version: 2
+
+seeds:
+  - name: state_fulfilment_location
+    description: Which warehouse fulfils Shopify orders, by shipping state/territory.
+    columns:
+      - name: shipping_province
+        data_tests:
+          - unique
+          - not_null
+      - name: location
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Melbourne', 'Brisbane']
+
+  - name: penalty_rates
+    description: Pay multiplier by ISO day of week (1 = Monday ... 7 = Sunday).
+    columns:
+      - name: iso_day_of_week
+        data_tests:
+          - unique
+          - not_null

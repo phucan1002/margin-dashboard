@@ -15,8 +15,24 @@ clean-targets: ["target", "dbt_packages"]
 
 vars:
   gst_rate: 0.10   # Australian GST; prices in the raw exports are GST-inclusive
+  super_rate: 0.12 # Superannuation guarantee, as a share of all wages (incl. weekend penalties)
 
 models:
   southbank_analytics:
     staging:
       +materialized: view
+    intermediate:
+      +materialized: view
+
+# Explicit seed column types, so nothing is inferred differently on DuckDB and Azure SQL.
+seeds:
+  southbank_analytics:
+    state_fulfilment_location:
+      +column_types:
+        shipping_province: varchar(3)
+        location: varchar(20)
+    penalty_rates:
+      +column_types:
+        iso_day_of_week: integer
+        earnings_type: varchar(20)
+        multiplier: decimal(5, 2)
