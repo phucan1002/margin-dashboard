@@ -1,0 +1,8 @@
+account_code,account_name,account_class
+200,Sales - Shopify,Revenue
+201,Sales - Amazon,Revenue
+310,Cost of Goods Sold,COGS
+404,Merchant Fees,Channel fees
+405,Amazon Selling Fees,Channel fees
+477,Wages - Warehouse,Labour
+478,Superannuation,Labour

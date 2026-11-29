@@ -1,0 +1,12 @@
+employee_id,location,valid_from,valid_to
+E001,Melbourne,2025-01-01,
+E002,Melbourne,2025-01-01,
+E003,Melbourne,2025-01-01,
+E004,Melbourne,2025-01-01,
+E005,Melbourne,2025-01-01,
+E006,Melbourne,2025-01-01,
+E007,Melbourne,2025-01-01,2026-03-31
+E007,Brisbane,2026-04-01,
+E008,Brisbane,2025-01-01,
+E009,Brisbane,2025-01-01,
+E010,Brisbane,2025-01-01,

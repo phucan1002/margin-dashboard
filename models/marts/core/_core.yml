@@ -1,0 +1,194 @@
+version: 2
+
+models:
+  # ---------------- Dimensions ----------------
+
+  - name: dim_employee
+    description: >
+      Grain: one row per employee per location period (SCD Type 2), built from the
+      HR-confirmed seed employee_location_history. Join facts on employee_id with
+      shift_date between valid_from and coalesce(valid_to, a far-future date).
+      Contains no personal names.
+    columns:
+      - name: employee_sk
+        description: Surrogate key, employee_id|valid_from.
+        data_tests:
+          - unique
+          - not_null
+      - name: employee_id
+        data_tests:
+          - not_null
+      - name: location
+        data_tests:
+          - not_null
+      - name: is_current
+        description: True on the row with no valid_to. Exactly one per employee (see tests/assert_one_current_row_per_employee.sql).
+        data_tests:
+          - not_null
+      - name: hourly_rate
+        description: Current hourly rate, repeated on every version (no rate history in the source).
+        data_tests:
+          - not_null
+
+  - name: dim_date
+    description: "Grain: one row per calendar day, 2026-01-01 to 2026-06-30."
+    columns:
+      - name: date_day
+        data_tests:
+          - unique
+          - not_null
+      - name: month_key
+        description: "'YYYY-MM', same shape as the Xero month."
+        data_tests:
+          - not_null
+
+  - name: dim_product
+    description: "Grain: one row per product (sku). Current price and cost only."
+    columns:
+      - name: sku
+        data_tests:
+          - unique
+          - not_null
+
+  - name: dim_location
+    description: "Grain: one row per fulfilment location (Melbourne, Brisbane, Amazon FBA), as named in the Xero tracking category."
+    columns:
+      - name: location
+        data_tests:
+          - unique
+          - not_null
+
+  - name: dim_account
+    description: "Grain: one row per Xero account used in the margin calculation (seed chart_of_accounts)."
+    columns:
+      - name: account_code
+        data_tests:
+          - unique
+          - not_null
+
+  # ---------------- Facts ----------------
+
+  - name: fct_sales
+    description: >
+      Grain: one row per sale or refund event per product line - a Shopify order line,
+      a Shopify refund, or an Amazon Principal line. Revenue and COGS ex GST, unrounded.
+      Refunds carry negative quantity and revenue.
+    columns:
+      - name: sales_event_key
+        description: channel|source_ref.
+        data_tests:
+          - unique
+          - not_null
+      - name: event_date
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_day
+      - name: location
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_location')
+                field: location
+      - name: sku
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_product')
+                field: sku
+      - name: revenue_account_code
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_account')
+                field: account_code
+      - name: cogs_account_code
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_account')
+                field: account_code
+
+  - name: fct_channel_fees
+    description: >
+      Grain: one row per fee transaction - a Stripe charge fee, or one Amazon ItemFees
+      line (Commission, FBA per-unit fee or Commission refund). Positive = cost, unrounded.
+    columns:
+      - name: fee_key
+        description: channel|source_ref.
+        data_tests:
+          - unique
+          - not_null
+      - name: event_date
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_day
+      - name: location
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_location')
+                field: location
+      - name: account_code
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_account')
+                field: account_code
+
+  - name: fct_labour_shifts
+    description: >
+      Grain: one row per approved (paid) Deputy shift. Location is where the shift was
+      worked (timesheet). employee_sk is the dim_employee version valid on shift_date.
+      Wage and super cost unrounded.
+    columns:
+      - name: timesheet_id
+        data_tests:
+          - unique
+          - not_null
+      - name: employee_sk
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_employee')
+                field: employee_sk
+      - name: shift_date
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_day
+      - name: location
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_location')
+                field: location
+      - name: wage_account_code
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_account')
+                field: account_code
+      - name: super_account_code
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_account')
+                field: account_code

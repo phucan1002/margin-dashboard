@@ -1,0 +1,21 @@
+version: 2
+
+models:
+  - name: rpt_pnl_lines
+    description: >
+      Grain: one row per month × location × account_code - the same grain as the Xero
+      P&L (stg_xero__profit_and_loss). Amount is the monthly total rounded to 2 decimals;
+      this is the only model where money is rounded. Revenue and costs both positive.
+    columns:
+      - name: pnl_line_id
+        description: month|location|account_code.
+        data_tests:
+          - unique
+          - not_null
+      - name: account_name
+        description: From dim_account. NULL would mean a fact used an account not in the chart.
+        data_tests:
+          - not_null
+      - name: amount
+        data_tests:
+          - not_null

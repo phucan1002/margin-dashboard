@@ -23,6 +23,8 @@ models:
       +materialized: view
     intermediate:
       +materialized: view
+    marts:
+      +materialized: table
 
 # Explicit seed column types, so nothing is inferred differently on DuckDB and Azure SQL.
 seeds:
@@ -31,6 +33,17 @@ seeds:
       +column_types:
         shipping_province: varchar(3)
         location: varchar(20)
+    chart_of_accounts:
+      +column_types:
+        account_code: varchar(10)
+        account_name: varchar(50)
+        account_class: varchar(20)
+    employee_location_history:
+      +column_types:
+        employee_id: varchar(10)
+        location: varchar(20)
+        valid_from: date
+        valid_to: date
     penalty_rates:
       +column_types:
         iso_day_of_week: integer

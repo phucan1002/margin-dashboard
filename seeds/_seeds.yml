@@ -15,6 +15,43 @@ seeds:
               arguments:
                 values: ['Melbourne', 'Brisbane']
 
+  - name: chart_of_accounts
+    description: The Xero accounts the margin question uses, with the margin class each rolls up to.
+    columns:
+      - name: account_code
+        data_tests:
+          - unique
+          - not_null
+      - name: account_class
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Revenue', 'COGS', 'Channel fees', 'Labour']
+
+  - name: employee_location_history
+    description: >
+      Where each employee worked, by date range, as confirmed by the client's HR team.
+      valid_from and valid_to are both inclusive; valid_to is empty on the current row.
+      Maintained by hand: add a row when HR confirms a transfer.
+    columns:
+      - name: employee_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_employees')
+                field: employee_id
+      - name: location
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Melbourne', 'Brisbane']
+      - name: valid_from
+        data_tests:
+          - not_null
+
   - name: penalty_rates
     description: Pay multiplier by ISO day of week (1 = Monday ... 7 = Sunday).
     columns:
