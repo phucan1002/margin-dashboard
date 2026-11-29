@@ -1,0 +1,17 @@
+{
+  "_comment": "Demo users for the dashboard. Maps a user to a role and the fulfilment locations they may see. No passwords: this is a demo switch, not authentication.",
+  "users": {
+    "founder": {
+      "role": "finance",
+      "locations": ["Melbourne", "Brisbane", "Amazon FBA"]
+    },
+    "ops.melbourne": {
+      "role": "manager",
+      "locations": ["Melbourne"]
+    },
+    "ops.brisbane": {
+      "role": "manager",
+      "locations": ["Brisbane"]
+    }
+  }
+}
