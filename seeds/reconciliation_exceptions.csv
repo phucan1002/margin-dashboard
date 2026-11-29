@@ -1,0 +1,3 @@
+month,location,account_code,expected_difference,reason,approved_by,approved_on
+2026-03,Amazon FBA,405,1850.00,"Client Xero miscoding: 1,850.00 of Amazon fees posted to 404 Merchant Fees / Melbourne instead of 405 / Amazon FBA. Amazon settlement fees for March = 4,230.63 = dashboard. Offsets 2026-03 Melbourne 404 (-1,850.00). See docs/reconciliation_issues.md #1.",Phúc Ân,2026-11-29
+2026-03,Melbourne,404,-1850.00,"Client Xero miscoding: 1,850.00 of Amazon fees posted to 404 Merchant Fees / Melbourne instead of 405 / Amazon FBA. Stripe Melbourne fees for March = 831.13 = dashboard. Offsets 2026-03 Amazon FBA 405 (+1,850.00). See docs/reconciliation_issues.md #1.",Phúc Ân,2026-11-29

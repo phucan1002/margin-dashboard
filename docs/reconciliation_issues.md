@@ -8,7 +8,7 @@ Found 2026-11-27 by comparing `int_sales_events`, `int_channel_fees` and
 `int_labour_cost_by_shift` with Xero at month × location × account.
 Accounts 200/201 (revenue) and 310 (COGS) match exactly in every month and location.
 
-## 1. March 2026: 1,850.00 of fees in a different account/location (open)
+## 1. March 2026: 1,850.00 of fees in a different account/location (explained)
 
 | Account | Location | Month | Xero | Our model | Difference |
 |---|---|---|---:|---:|---:|
@@ -28,7 +28,11 @@ Evidence that this looks like a coding error in Xero rather than in our models:
 Possible explanation (unconfirmed): a manual journal of 1,850.00 of Amazon fees posted to
 404 Merchant Fees with tracking Melbourne instead of 405 / Amazon FBA.
 
-**Status:** waiting for a decision. The models are not adjusted.
+**Status:** explained, 2026-11-29. Confirmed as a miscoding in the client's Xero, not a
+model error: Amazon settlement fees for March = 4,230.63 and Stripe Melbourne fees for March
+= 831.13, both equal to the dashboard. The models are not adjusted. Both lines are recorded
+in `seeds/reconciliation_exceptions.csv` and show as `Explained` in
+`rpt_reconciliation_xero`.
 
 ## 2. Feb 2026 Melbourne super: 0.01 rounding difference (open)
 

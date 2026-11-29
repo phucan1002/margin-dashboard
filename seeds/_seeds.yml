@@ -29,6 +29,34 @@ seeds:
               arguments:
                 values: ['Revenue', 'COGS', 'Channel fees', 'Labour']
 
+  - name: reconciliation_exceptions
+    description: >
+      Approved, explained differences between our P&L and the client's Xero, one row per
+      month × location × account_code. expected_difference = dashboard - Xero. A row
+      without a reason and an approver fails its tests and does not explain anything.
+    columns:
+      - name: month
+        data_tests:
+          - not_null
+      - name: location
+        data_tests:
+          - not_null
+      - name: account_code
+        data_tests:
+          - not_null
+      - name: expected_difference
+        data_tests:
+          - not_null
+      - name: reason
+        data_tests:
+          - not_null
+      - name: approved_by
+        data_tests:
+          - not_null
+      - name: approved_on
+        data_tests:
+          - not_null
+
   - name: employee_location_history
     description: >
       Where each employee worked, by date range, as confirmed by the client's HR team.

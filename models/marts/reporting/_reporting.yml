@@ -19,3 +19,27 @@ models:
       - name: amount
         data_tests:
           - not_null
+
+  - name: rpt_reconciliation_xero
+    description: >
+      Grain: one row per month × location × account_code present in either rpt_pnl_lines
+      or the Xero P&L. Status Matched / Explained (approved exception) / INVESTIGATE.
+    columns:
+      - name: recon_line_id
+        description: >
+          month|location|account_code. Unique - also guards against a duplicated row in
+          reconciliation_exceptions, which would otherwise repeat a line.
+        data_tests:
+          - unique
+          - not_null
+      - name: status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Matched', 'Explained', 'INVESTIGATE']
+
+  - name: rpt_reconciliation_payroll
+    description: >
+      Grain: one row per pay run × employee present in either the timesheet labour cost
+      (shifts inside a completed pay run) or the payroll export. Status Matched / INVESTIGATE.

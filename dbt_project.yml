@@ -16,6 +16,8 @@ clean-targets: ["target", "dbt_packages"]
 vars:
   gst_rate: 0.10   # Australian GST; prices in the raw exports are GST-inclusive
   super_rate: 0.12 # Superannuation guarantee, as a share of all wages (incl. weekend penalties)
+  reconciliation_tolerance: 1.00  # max |dashboard - Xero| per month x location x account
+  payroll_tolerance: 0.05         # max |timesheet cost - payroll| per employee per pay run
 
 models:
   southbank_analytics:
@@ -38,6 +40,15 @@ seeds:
         account_code: varchar(10)
         account_name: varchar(50)
         account_class: varchar(20)
+    reconciliation_exceptions:
+      +column_types:
+        month: varchar(7)
+        location: varchar(20)
+        account_code: varchar(10)
+        expected_difference: decimal(12, 2)
+        reason: varchar(1000)
+        approved_by: varchar(100)
+        approved_on: date
     employee_location_history:
       +column_types:
         employee_id: varchar(10)
