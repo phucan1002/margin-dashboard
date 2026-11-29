@@ -1,9 +1,10 @@
 """Take README screenshots of the Streamlit dashboard with Playwright.
 
 Starts the app on http://localhost:8501 if it is not already running, waits for it to
-finish rendering, and saves full-page PNGs (device scale factor 2) to docs/screenshots/.
-Fails if Streamlit shows an exception, or if the ops.melbourne view mentions another
-location.
+finish rendering, and saves PNGs (device scale factor 2) to docs/screenshots/: full-page
+shots at 1400px and 390px, plus a 900x1000 viewport shot of the P&L table.
+Fails if Streamlit shows an exception, if the ops.melbourne view mentions another
+location, or if the P&L table does not fit at 900px.
 
 Usage (repo root, venv active, dev requirements installed):
     $env:PLAYWRIGHT_BROWSERS_PATH = "D:\\ms-playwright"   # only if the browser is not in the default place
@@ -25,6 +26,7 @@ OUT = ROOT / "docs" / "screenshots"
 URL = "http://localhost:8501/"
 HEALTH = "http://localhost:8501/_stcore/health"
 DESKTOP = {"width": 1400, "height": 1000}
+LAPTOP = {"width": 900, "height": 1000}   # sidebar open, ~430px for the main content
 MOBILE = {"width": 390, "height": 844}
 FORBIDDEN_FOR_MELBOURNE = ["Brisbane", "Amazon"]
 
@@ -176,6 +178,29 @@ def take_all(browser) -> list[Path]:
     full_page_screenshot(page, OUT / "05_mobile.png", MOBILE)
     saved.append(OUT / "05_mobile.png")
     page.context.close()
+
+    # 900px: the width where the P&L table used to be clipped. Checked and captured at the
+    # real 900x1000 viewport (not grown to full page), so the page's vertical scrollbar is
+    # present and takes its width, as in a normal browser window.
+    page = new_page(browser, LAPTOP)
+    table = page.locator(".pnl-wrap").first
+    table.scroll_into_view_if_needed()
+    page.wait_for_timeout(500)
+    fit = page.evaluate("""() => {
+        const wrap = document.querySelector('.pnl-wrap');
+        const main = document.querySelector('[data-testid="stMain"]');
+        return {visible: wrap.clientWidth, content: wrap.scrollWidth,
+                scrollbar: main ? main.offsetWidth - main.clientWidth : null};
+    }""")
+    if fit["content"] > fit["visible"]:
+        raise ScreenshotError(
+            f"P&L table does not fit at 900px: needs {fit['content']}px, has {fit['visible']}px "
+            f"(page scrollbar {fit['scrollbar']}px)")
+    print(f"P&L table at 900px: needs {fit['content']}px of {fit['visible']}px "
+          f"(page scrollbar {fit['scrollbar']}px) - fits")
+    page.screenshot(path=str(OUT / "06_pnl_900px.png"))
+    saved.append(OUT / "06_pnl_900px.png")
+    page.context.close()
     return saved
 
 
@@ -186,7 +211,9 @@ def main() -> int:
         started = start_app()
     try:
         with sync_playwright() as p:
-            browser = p.chromium.launch()
+            # Playwright hides scrollbars in headless Chromium by default, which made a
+            # clipped table look fine. Show them so layout matches a real browser.
+            browser = p.chromium.launch(ignore_default_args=["--hide-scrollbars"])
             try:
                 saved = take_all(browser)
             finally:

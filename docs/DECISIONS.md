@@ -12,6 +12,7 @@ Corrections made to AI-agent output during the build, and why.
 | 6 | Showed "Figures reconcile to the client's Xero P&L (see Reconciliation)" under the P&L table to every user | Managers cannot see the Reconciliation tab, so the sentence pointed them to something that does not exist for them | That sentence is shown to the finance role only |
 | 7 | Made the P&L table scroll sideways (to fit a phone) | At ~900px the Total column was hidden until scrolled | Shorter row labels (defined in the caption) and fixed column widths, so the table fits ~440px without scrolling at 900px; it still scrolls on a phone |
 | 8 | Labelled every line in the contribution margin chart just above its last point | Melbourne ends just below 0%, so its label sat on the dashed 0% line | Lines ending below zero are labelled under the point, others above |
+| 9 | Fitted the P&L table (correction 7) with fixed column widths totalling ~432px, and checked it in a 2,200px-tall headless browser | In a normal window the page's vertical scrollbar takes 10–17px, leaving ~428px, so the Total column was still clipped ("$522,970" lost its last digit). The check missed it twice: the tall window needed no scrollbar, and Playwright hides scrollbars by default | Static HTML table that sizes to the available width (needs ~351px). `take_screenshots.py` now shows real scrollbars and adds `06_pnl_900px.png` at a real 900x1000 viewport, failing if the table does not fit |
 
 ## Lesson 1 - data profiling findings
 

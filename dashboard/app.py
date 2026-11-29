@@ -14,6 +14,7 @@ Data rules:
 
 from __future__ import annotations
 
+import html
 import json
 import os
 from decimal import Decimal
@@ -366,18 +367,41 @@ def overview_tab(pnl: pd.DataFrame, allowed: list[str], period: str, months: lis
     if role == "finance":  # only finance has the Reconciliation tab
         caption += " Figures reconcile to the client's Xero P&L (see Reconciliation)."
     st.caption(caption)
-    table = pnl_table(current, allowed)
-    # st.dataframe (not st.table): on a phone it scrolls sideways with the line names
-    # pinned. Fixed pixel widths make 1 label + 4 amount columns (~440px) fit the main
-    # area at ~900px with the sidebar open, so no scrolling is needed there.
-    st.dataframe(
-        table,
-        hide_index=True,
-        column_config={
-            "P&L line": st.column_config.TextColumn("P&L line", pinned=True, width=104),
-            **{col: st.column_config.TextColumn(col, alignment="right", width=82)
-               for col in table.columns if col != "P&L line"},
-        },
+    render_pnl_table(pnl_table(current, allowed))
+
+
+# Static HTML table instead of st.dataframe: the dataframe used fixed pixel column widths
+# (~432px), which were clipped at ~900px once the page's vertical scrollbar took 10-17px.
+# This table sizes itself to the available width (~405px minimum for 5 columns), amounts
+# never wrap, and on a phone it scrolls sideways inside its wrapper.
+PNL_TABLE_CSS = (
+    "<style>"
+    ".pnl-wrap{overflow-x:auto;max-width:100%;}"
+    ".pnl{border-collapse:collapse;width:100%;font-size:0.8125rem;"
+    "font-variant-numeric:tabular-nums;}"
+    ".pnl th,.pnl td{padding:0.35rem 0.4rem;border-bottom:1px solid rgba(128,128,128,0.25);}"
+    ".pnl th{font-weight:600;text-align:right;vertical-align:bottom;"
+    "background:rgba(128,128,128,0.08);}"
+    ".pnl td{text-align:right;white-space:nowrap;}"
+    ".pnl th:first-child,.pnl td:first-child{text-align:left;white-space:normal;}"
+    ".pnl tr.pnl-subtotal td{font-weight:600;}"
+    "</style>"
+)
+PNL_SUBTOTALS = {"Gross margin", "Contribution"}
+
+
+def render_pnl_table(table: pd.DataFrame) -> None:
+    head = "".join(f"<th>{html.escape(str(col))}</th>" for col in table.columns)
+    body = ""
+    for _, row in table.iterrows():
+        cls = ' class="pnl-subtotal"' if row.iloc[0] in PNL_SUBTOTALS else ""
+        cells = "".join(f"<td>{html.escape(str(v))}</td>" for v in row)
+        body += f"<tr{cls}>{cells}</tr>"
+    # One line of HTML: Markdown would treat indented lines as a code block.
+    st.markdown(
+        f'{PNL_TABLE_CSS}<div class="pnl-wrap"><table class="pnl">'
+        f"<thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>",
+        unsafe_allow_html=True,
     )
 
 
@@ -386,7 +410,7 @@ def pnl_table(lines: pd.DataFrame, allowed: list[str]) -> pd.DataFrame:
                for loc in LOCATION_ORDER if loc in allowed}
     if len(columns) > 1:
         columns["Total"] = measures(lines)
-    # Short labels so the table fits ~440px; the caption above defines them.
+    # Short labels so the table stays narrow at ~900px; the caption above defines them.
     rows = [
         ("Revenue", "revenue", 1, fmt_money),
         ("COGS", "cogs", -1, fmt_money),
