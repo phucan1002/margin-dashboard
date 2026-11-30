@@ -6,7 +6,10 @@ Run from the repo root (venv active):
     streamlit run dashboard/app.py
 
 Data rules:
-- Reads only the dbt marts (tables) in data/warehouse.duckdb, read-only.
+- Reads only the dbt marts (tables): from data/warehouse.duckdb (read-only) by default,
+  or from Azure SQL with WAREHOUSE=azure (see dashboard/azure_warehouse.py: the session
+  runs as the low-privilege dashboard_app user with read-only session context, and
+  row-level security in the database filters rows by role and location).
 - All warehouse access goes through run_query(); every value is a query parameter.
 - Rows are filtered to the user's allowed locations IN SQL, before anything is shown.
 - Every P&L figure comes from rpt_pnl_lines, which is tested against the Xero P&L.
@@ -26,7 +29,9 @@ import pandas as pd
 import streamlit as st
 
 ROOT = Path(__file__).resolve().parents[1]
-WAREHOUSE = Path(os.environ.get("SOUTHBANK_WAREHOUSE", ROOT / "data" / "warehouse.duckdb"))
+# Backend: WAREHOUSE=duckdb (default, local file) or WAREHOUSE=azure (Azure SQL).
+WAREHOUSE = os.environ.get("WAREHOUSE", "duckdb").strip().lower()
+DUCKDB_PATH = Path(os.environ.get("SOUTHBANK_WAREHOUSE", ROOT / "data" / "warehouse.duckdb"))
 ACCESS_FILE = ROOT / "config" / "access.json"
 RUN_RESULTS = ROOT / "target" / "run_results.json"
 
@@ -45,20 +50,33 @@ SINGLE_SERIES_COLOUR = "#2a78d6"
 
 
 @st.cache_data(ttl=600, show_spinner=False)
-def run_query(sql: str, params: tuple = ()) -> pd.DataFrame:
+def run_query(sql: str, params: tuple = (), *, access: tuple[str, tuple[str, ...]]) -> pd.DataFrame:
     """The ONLY function that touches the warehouse.
 
-    To move to Azure SQL, change the body of this function only (e.g. pyodbc with the
-    same '?' placeholders); callers pass SQL text plus a tuple of parameter values.
-    A short-lived read-only connection is opened per query, so the dashboard never
-    holds a lock that would stop `dbt build` writing to the DuckDB file.
-    The cache key includes params, so one user's location filter never serves another.
+    Callers pass SQL text, a tuple of parameter values ('?' placeholders, same SQL on both
+    backends) and access = (role, allowed locations). A short-lived connection is opened
+    per query: on DuckDB read-only, so the dashboard never holds a lock that would stop
+    `dbt build`; on Azure SQL as dashboard_app with read-only session context set from
+    `access`, so row-level security filters rows in the database as well.
+    The cache key includes params AND access, so one user's results never serve another,
+    even for queries whose rows are filtered only by session context.
     """
-    con = duckdb.connect(str(WAREHOUSE), read_only=True)
-    try:
-        df = con.execute(sql, list(params)).df()
-    finally:
-        con.close()
+    role, locations = access
+    if WAREHOUSE == "azure":
+        import azure_warehouse  # dashboard/azure_warehouse.py; only needed for Azure
+
+        con = azure_warehouse.connect_reader(role, list(locations))
+        try:
+            columns, rows = azure_warehouse.query(con, sql, params)
+        finally:
+            con.close()
+        df = pd.DataFrame.from_records(rows, columns=columns)
+    else:
+        con = duckdb.connect(str(DUCKDB_PATH), read_only=True)
+        try:
+            df = con.execute(sql, list(params)).df()
+        finally:
+            con.close()
     # DECIMAL columns may arrive as Python Decimal objects; charts need floats.
     for col in df.columns:
         if df[col].dtype == object and df[col].map(lambda v: isinstance(v, Decimal)).any():
@@ -428,7 +446,7 @@ def pnl_table(lines: pd.DataFrame, allowed: list[str]) -> pd.DataFrame:
     })
 
 
-def products_tab(allowed: list[str], period: str) -> None:
+def products_tab(role: str, allowed: list[str], period: str) -> None:
     sales = run_query(
         """
         SELECT d.month_key AS month, p.sku, p.product_name, p.category,
@@ -440,6 +458,7 @@ def products_tab(allowed: list[str], period: str) -> None:
         GROUP BY d.month_key, p.sku, p.product_name, p.category
         """,
         location_params(allowed),
+        access=(role, tuple(allowed)),
     )
     if period != "ALL":
         sales = sales[sales["month"] == period]
@@ -493,6 +512,7 @@ def reconciliation_tab(role: str, allowed: list[str]) -> None:
         ORDER BY month, location, account_code
         """,
         location_params(allowed),
+        access=(role, tuple(allowed)),
     ), allowed)
 
     st.subheader("Dashboard vs client's Xero P&L (month × location × account)")
@@ -529,7 +549,8 @@ def reconciliation_tab(role: str, allowed: list[str]) -> None:
                timesheet_super, payroll_super, super_difference, status
         FROM rpt_reconciliation_payroll
         ORDER BY pay_run_id, employee_id
-        """
+        """,
+        access=(role, tuple(allowed)),
     )
     st.subheader("Timesheet labour cost vs payroll (per employee per completed pay run)")
     p_counts = payroll["status"].value_counts()
@@ -605,7 +626,10 @@ def main() -> None:
         st.error(f"Access configuration for '{user}' is invalid: {sorted(unknown) or 'no locations'}.")
         st.stop()
 
-    if not WAREHOUSE.exists():
+    if WAREHOUSE not in ("duckdb", "azure"):
+        st.error(f"Unknown WAREHOUSE '{WAREHOUSE}'. Use 'duckdb' (default) or 'azure'.")
+        st.stop()
+    if WAREHOUSE == "duckdb" and not DUCKDB_PATH.exists():
         st.error("Warehouse not found. Run `dbt build` from the repo root first.")
         st.stop()
 
@@ -618,6 +642,7 @@ def main() -> None:
         GROUP BY month, location, account_class
         """,
         location_params(allowed),
+        access=(role, tuple(allowed)),
     ), allowed)
     months = sorted(pnl["month"].unique())
 
@@ -638,7 +663,7 @@ def main() -> None:
     with tabs[0]:
         overview_tab(pnl, allowed, period, months, role)
     with tabs[1]:
-        products_tab(allowed, period)
+        products_tab(role, allowed, period)
     if role == "finance":
         with tabs[2]:
             reconciliation_tab(role, allowed)

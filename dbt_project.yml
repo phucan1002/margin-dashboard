@@ -19,18 +19,34 @@ vars:
   reconciliation_tolerance: 1.00  # max |dashboard - Xero| per month x location x account
   payroll_tolerance: 0.05         # max |timesheet cost - payroll| per employee per pay run
 
+# Schemas: only the marts live in the target schema itself (analytics on Azure SQL, main
+# on DuckDB), so dashboard_reader can be granted SELECT on that schema without reaching
+# staging/intermediate views (which read raw tables through ownership chaining), seeds or
+# snapshots. dbt's default generate_schema_name gives <target schema>_<custom schema>,
+# e.g. analytics_staging / main_staging. See docs/SECURITY.md.
 models:
   southbank_analytics:
     staging:
       +materialized: view
+      +schema: staging
     intermediate:
       +materialized: view
+      +schema: intermediate
     marts:
       +materialized: table
+      # Row-level security on Azure SQL (no-ops on DuckDB): drop the table's policy before
+      # the rebuild, recreate it after, in the same transaction. macros/row_level_security.sql
+      +pre-hook: "{{ rls_drop_policy() }}"
+      +post-hook: "{{ rls_create_policy() }}"
+
+snapshots:
+  southbank_analytics:
+    +schema: snapshots
 
 # Explicit seed column types, so nothing is inferred differently on DuckDB and Azure SQL.
 seeds:
   southbank_analytics:
+    +schema: seeds
     state_fulfilment_location:
       +column_types:
         shipping_province: varchar(3)

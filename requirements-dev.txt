@@ -1,3 +1,4 @@
 # Development-only tools (not needed to run the dashboard).
 -r requirements.txt
 playwright==1.65.2   # scripts/take_screenshots.py; browser: python -m playwright install chromium
+pre-commit==4.7.0    # secret scanning hook: pre-commit install (needs gitleaks on PATH, see docs/SECURITY.md)

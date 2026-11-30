@@ -4,6 +4,9 @@ models:
   # ---------------- Dimensions ----------------
 
   - name: dim_employee
+    config:
+      meta:
+        rls: finance_only  # individual pay rates / payroll: finance only (macros/row_level_security.sql, docs/SECURITY.md)
     description: >
       Grain: one row per employee per location period (SCD Type 2), built from the
       HR-confirmed seed employee_location_history. Join facts on employee_id with
@@ -148,6 +151,9 @@ models:
                 field: account_code
 
   - name: fct_labour_shifts
+    config:
+      meta:
+        rls: finance_only  # individual pay rates / payroll: finance only (macros/row_level_security.sql, docs/SECURITY.md)
     description: >
       Grain: one row per approved (paid) Deputy shift. Location is where the shift was
       worked (timesheet). employee_sk is the dim_employee version valid on shift_date.

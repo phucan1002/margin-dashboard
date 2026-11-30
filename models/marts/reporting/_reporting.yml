@@ -40,6 +40,9 @@ models:
                 values: ['Matched', 'Explained', 'INVESTIGATE']
 
   - name: rpt_reconciliation_payroll
+    config:
+      meta:
+        rls: finance_only  # individual pay rates / payroll: finance only (macros/row_level_security.sql, docs/SECURITY.md)
     description: >
       Grain: one row per pay run × employee present in either the timesheet labour cost
       (shifts inside a completed pay run) or the payroll export. Status Matched / INVESTIGATE.
