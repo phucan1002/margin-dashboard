@@ -1,14 +1,36 @@
-# Local development profile. Contains no secrets: the dev target is a local DuckDB file.
-# A future Azure SQL target must read credentials from environment variables, e.g.
-#   password: "{{ env_var('AZURE_SQL_PASSWORD') }}"
+# dbt profiles. Contains no secrets and no personal details:
+#   dev   - local DuckDB file.
+#   azure - Azure SQL Database, Microsoft Entra ID via ActiveDirectoryDefault
+#           (azure-identity's DefaultAzureCredential), which uses your Azure CLI
+#           login. Sign in once first:
+#             az login --tenant $env:AZURE_TENANT_ID --allow-no-subscriptions
+#           No user name or password is stored. See docs/DECISIONS.md (correction 10)
+#           for why Interactive and DeviceCode are not used.
 # Never write credentials into this file.
 #
 # dbt finds this file when run from the repo root with:
 #   $env:DBT_PROFILES_DIR = "."
+# and uses the azure target with:
+#   dbt build --target azure
 southbank_analytics:
   target: dev
   outputs:
     dev:
       type: duckdb
       path: data/warehouse.duckdb
+      threads: 4
+
+    azure:
+      type: sqlserver
+      backend: mssql-python
+      host: sql-southbank-phucan.database.windows.net
+      port: 1433
+      database: southbank
+      schema: analytics
+      authentication: ActiveDirectoryDefault
+      encrypt: true
+      trust_cert: false
+      # The serverless database can take ~1 minute to resume on first connect.
+      login_timeout: 60
+      retries: 3
       threads: 4
