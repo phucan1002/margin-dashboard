@@ -133,8 +133,9 @@ longer limits who can try to sign in. It only limits which networks they can try
   account in the tenant, and the tenant's security defaults require MFA. The security
   defaults were kept on even when they blocked the device-code sign-in flow (see
   `docs/DECISIONS.md`, correction 10).
-- **SQL authentication (user name and password) is to be disabled** on the server
-  ("Microsoft Entra-only authentication"), so there is no password to guess or leak.
+- **SQL authentication (user name and password) is disabled** on the server
+  ("Microsoft Entra-only authentication", turned on 2026-11-30), so there is no password
+  to guess or leak.
 - **No secrets in the repo** (see above).
 - **Least privilege in the database.** Readers get only what they need (see the access
   matrix), so a signed-in reader still cannot see other locations' data or raw personal
@@ -210,18 +211,16 @@ Act in this order. Speed matters more than a perfect write-up.
 These are server settings, so the project owner makes them. Nothing here was changed by
 scripts.
 
-### Still to do
-
-| # | Where (server `sql-southbank-phucan`) | Change | Why |
-|---|---|---|---|
-| 1 | Settings → Microsoft Entra ID | Turn on **Support only Microsoft Entra authentication for this server** | Disables SQL user name/password logins. This is the main compensating control for the wide firewall ranges. |
-| 2 | Security → Networking → Connectivity | Minimum TLS version **1.2** | Rejects old, weak TLS versions |
-| 3 | Database `southbank` → Security → Transparent data encryption | Confirm it is **on** (the default) | Encrypts the database files at rest |
+There is nothing still to do for this project. Production-only steps are listed further
+down.
 
 ### Already done (2026-11-30)
 
 | Where | State | Why |
 |---|---|---|
+| Settings → Microsoft Entra ID | **Support only Microsoft Entra authentication for this server** is **on** | Disables SQL user name/password logins. This is the main compensating control for the wide firewall ranges. Afterwards, an Entra sign-in still connected (auth scheme `FEDERATED`) and `scripts/check_security.py` passed. |
+| Security → Networking → Connectivity | Minimum TLS version is **1.2** | Rejects old, weak TLS versions |
+| Database `southbank` → Security → Transparent data encryption | **On** (Encrypted). The database reports `sys.databases.is_encrypted = 1`. | Encrypts the database files at rest |
 | Security → Networking → Firewall rules | The single-IP rules for `27.74.246.154` and `115.79.29.30` have been **removed**. Only the two ISP range rules remain (see "Network access to Azure SQL"). | Fewer rules to review. The ranges cover those IPs. |
 | Security → Networking → Exceptions | **Allow Azure services and resources to access this server** is **off** | When on, it lets connections in from any Azure customer's resources, not just yours |
 
