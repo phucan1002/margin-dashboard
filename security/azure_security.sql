@@ -164,6 +164,12 @@ IF IS_ROLEMEMBER(N'southbank_etl', N'id-southbank-ci') = 0
 
 -- Loader and dbt: create, load, swap and drop tables/views in their schemas.
 GRANT CREATE TABLE, CREATE VIEW TO [southbank_etl];
+-- dbt-sqlserver reads sys.sql_expression_dependencies when it rebuilds a table (to find
+-- dependent views). That catalog view needs VIEW DEFINITION on the database plus SELECT
+-- on the view, which only db_owner has by default. VIEW DEFINITION exposes object
+-- definitions (SQL code), not table data; RLS and masking are unaffected.
+GRANT VIEW DEFINITION TO [southbank_etl];
+GRANT SELECT ON sys.sql_expression_dependencies TO [southbank_etl];
 GRANT SELECT, INSERT, UPDATE, DELETE, ALTER, REFERENCES ON SCHEMA::[raw] TO [southbank_etl];
 GRANT SELECT, INSERT, UPDATE, DELETE, ALTER, REFERENCES ON SCHEMA::[analytics] TO [southbank_etl];
 GRANT SELECT, INSERT, UPDATE, DELETE, ALTER, REFERENCES ON SCHEMA::[analytics_staging] TO [southbank_etl];

@@ -33,10 +33,10 @@ jobs:
     env:
       DBT_PROFILES_DIR: .
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.14"
           cache: pip
@@ -98,10 +98,10 @@ jobs:
       # DefaultAzureCredential; pin it to the Azure CLI session that azure/login creates.
       AZURE_TOKEN_CREDENTIALS: AzureCliCredential
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.14"
           cache: pip
@@ -112,7 +112,7 @@ jobs:
         run: dbt build --quiet
 
       - name: Azure sign-in (OIDC, managed identity id-southbank-ci)
-        uses: azure/login@v2
+        uses: azure/login@v3
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
