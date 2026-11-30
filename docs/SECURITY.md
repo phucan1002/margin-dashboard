@@ -26,6 +26,7 @@ the exports would stay in the client's storage.
 | **Location manager** (`ops.melbourne`, `ops.brisbane`) | Dashboard, role `manager` | Own location only | No | Yes | No | No |
 | **Dashboard with no session context** | `dashboard_app` | No rows | No rows | Yes | No | No |
 | **dbt build / Entra admin** (`dbo`, db_owner) | Azure CLI login, `ActiveDirectoryDefault` | All (exempt from RLS) | All | All | Yes | Yes (db_owner can always unmask) |
+| **CI pipeline** (`id-southbank-ci`, role `southbank_etl`) | GitHub Actions, OIDC federated credential (`.github/workflows/nightly.yml`) | All (exempt from RLS) | All | All | Yes: load and build only, no db_owner | `hourly_rate` only (dbt casts it). Names stay masked. |
 
 "Location marts" are `dim_location`, `fct_sales`, `fct_channel_fees`, `rpt_pnl_lines` and
 `rpt_reconciliation_xero`. "Finance-only marts" are `dim_employee`, `fct_labour_shifts` and
@@ -153,6 +154,11 @@ VPN), or when development on this machine ends.
     queried that exact name during that window.
   - **Fix if needed:** build into a schema the reader cannot read, and publish to
     `analytics` afterwards.
+- **The CI identity can manage RLS policies.** dbt has to drop and recreate each table's
+  policy when it rebuilds the table, so `southbank_etl` holds `ALTER ANY SECURITY POLICY`
+  and can also drop policies. The identity is limited to GitHub Actions runs on `main`
+  of this repository (federated credential subject), and the nightly run's
+  `check_security.py` fails if any policy is missing.
 - **db_owner is exempt from RLS.** The Entra admin and dbt see every row, by design: dbt
   would otherwise build empty tables. Keep db_owner limited to the admin and the build
   identity.

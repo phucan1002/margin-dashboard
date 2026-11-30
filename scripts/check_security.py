@@ -13,8 +13,12 @@ Checks (exit 1 if any fails):
   5. Reference marts (no location) are readable in every scenario.
   6. dashboard_reader cannot read raw tables or staging views (permission denied).
   7. Read-only session context cannot be changed.
-  8. Dynamic data masking on raw.employees: a user with SELECT on that table but no UNMASK
-     sees masked names and rates (tested in a transaction that is rolled back).
+  8. Dynamic data masking on raw.employees: mask_probe (SELECT on that table, no UNMASK;
+     created by security/azure_security.sql) sees masked names and rates.
+
+Runs as the Entra admin locally, or as the CI identity (role southbank_etl) in GitHub
+Actions: both are exempt from RLS for the unfiltered counts, and both may impersonate
+dashboard_app and mask_probe.
 
 Run after `dbt build --target azure`. Usage (repo root, venv active, `az login` done):
     python scripts/check_security.py
@@ -77,7 +81,7 @@ def denied(connection, sql: str) -> bool:
 
 
 def main() -> int:
-    print("Connecting as the Entra admin (unfiltered counts, policies, masking) ...")
+    print("Connecting as the signed-in identity (unfiltered counts, policies, masking) ...")
     admin = connect_admin()
     try:
         cursor = admin.cursor()
@@ -102,15 +106,14 @@ def main() -> int:
             f"(SELECT COUNT(*) FROM analytics.{t})" for t in PROTECTED + REFERENCE_MARTS))
         full = dict(zip(PROTECTED + REFERENCE_MARTS, cursor.fetchone()))
 
-        print("\n8. Dynamic data masking on raw.employees (rolled back afterwards)")
-        cursor.execute("""
-            CREATE USER mask_probe WITHOUT LOGIN;
-            GRANT SELECT ON raw.employees TO mask_probe;""")
+        print("\n8. Dynamic data masking on raw.employees (as mask_probe)")
         cursor.execute("EXECUTE AS USER = 'mask_probe';")
-        cursor.execute("SELECT full_name, hourly_rate FROM raw.employees")
-        masked = cursor.fetchall()
-        cursor.execute("REVERT;")
-        admin.rollback()  # removes mask_probe and its grant
+        try:
+            cursor.execute("SELECT full_name, hourly_rate FROM raw.employees")
+            masked = cursor.fetchall()
+        finally:
+            cursor.execute("REVERT;")
+        admin.rollback()  # nothing was written; this just ends the implicit transaction
         check(len(masked) > 0 and all(r[0].endswith("XXXX") and len(r[0]) == 5 for r in masked),
               f"full_name masked ({len(masked)} rows, e.g. {masked[0][0] if masked else '-'})")
         # raw columns are NVARCHAR (loaded as text), so default() masks them as 'xxxx'.
