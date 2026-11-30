@@ -1,4 +1,4 @@
-﻿-- Returns one row per macro that gives the wrong answer. Zero rows = pass.
+-- Returns one row per macro that gives the wrong answer. Zero rows = pass.
 -- Runs on every target, so it also checks the sqlserver__ versions in Lesson 7.
 select 'melbourne date, summer (UTC+11)' as failed_check
 where case when {{ to_melbourne_date("'2025-12-31T13:44:43Z'") }} = cast('2026-01-01' as date) then 1 else 0 end = 0
