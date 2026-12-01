@@ -20,6 +20,24 @@ brand selling through Shopify and Amazon AU. It answers one question:
 Every figure in the dashboard is tested against the client's Xero P&L at month ×
 location × account before it is shown.
 
+## Results (Jan – Jun 2026)
+
+| Location | Revenue ex GST | Contribution after COGS, fees and labour | Margin |
+|---|---:|---:|---:|
+| Melbourne | $200,537 | −$17,929 | −8.9% |
+| Brisbane | $233,598 | $52,415 | 22.4% |
+| Amazon FBA | $88,834 | $31,586 | 35.6% |
+| **Total** | **$522,970** | **$66,071** | **12.6%** |
+
+Rounded to the dollar after summing, so the rows can differ from the total by $1.
+
+- **Reconciled:** all 78 P&L lines (month × location × account) are tested against Xero:
+  76 match and 2 are a $1,850 miscoding in the client's books, recorded as an approved
+  exception ([docs/reconciliation_issues.md](docs/reconciliation_issues.md)). All 130
+  employee × pay-run lines match payroll.
+- **Tested:** 156 dbt tests pass on DuckDB and on Azure SQL, and the two give the same
+  figures. 47 security checks pass on Azure SQL.
+
 ## Screenshots
 
 **Overview – finance view (all locations)**
@@ -53,9 +71,10 @@ location × account before it is shown.
 | `models/marts/reporting/` | `rpt_pnl_lines` (Xero grain) and the Xero / payroll reconciliations |
 | `dashboard/app.py` | Streamlit + Altair dashboard on the marts |
 
-- **Stack:** DuckDB (local warehouse), dbt (`dbt-duckdb`), Streamlit, Altair. SQL is kept
-  portable to Azure SQL Database: database-specific functions live in `macros/` with
-  `duckdb__` and `sqlserver__` versions.
+- **Stack:** dbt, DuckDB (local) and Azure SQL Database (production target `azure`),
+  Streamlit, Altair. Database-specific functions live in `macros/` with `duckdb__` and
+  `sqlserver__` versions. On Azure SQL: row-level security, masking and a nightly GitHub
+  Actions build ([docs/SECURITY.md](docs/SECURITY.md)).
 - **Reconciliation is enforced by dbt tests,** not checked by eye. `dbt build` fails if any
   P&L line differs from Xero and is not covered by an approved exception
   (`seeds/reconciliation_exceptions.csv`). Open and explained differences are documented
@@ -107,3 +126,4 @@ mentions another location.
 - [docs/DECISIONS.md](docs/DECISIONS.md) – corrections made during the build, and why
 - [docs/reconciliation_issues.md](docs/reconciliation_issues.md) – differences from Xero and their status
 - [docs/data_profile.md](docs/data_profile.md) – profile of the raw exports
+- [docs/SECURITY.md](docs/SECURITY.md) – access matrix, RLS, masking, secrets, CI identity

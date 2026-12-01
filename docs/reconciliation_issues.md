@@ -34,7 +34,7 @@ model error: Amazon settlement fees for March = 4,230.63 and Stripe Melbourne fe
 in `seeds/reconciliation_exceptions.csv` and show as `Explained` in
 `rpt_reconciliation_xero`.
 
-## 2. Feb 2026 Melbourne super: 0.01 rounding difference (open)
+## 2. Feb 2026 Melbourne super: 0.01 rounding difference (decided)
 
 | Account | Location | Month | Xero | Exact (unrounded) | Our model rounded |
 |---|---|---|---:|---:|---:|
@@ -47,4 +47,7 @@ in `seeds/reconciliation_exceptions.csv` and show as `Explained` in
   11,578.98 and Melbourne Feb wages 18,695.375 → 18,695.38. Both methods give the same
   result for those, so this super row is the only one that distinguishes them.
 
-**Status:** waiting for a decision on the rounding convention for reporting models.
+**Status:** decided by Phúc Ân, 2026-12-01. Keep `ROUND` half-up in the reporting models.
+The 0.01 difference is accepted within `reconciliation_tolerance` (1.00 per month × location
+× account line, `dbt_project.yml`), so the line shows as `Matched`. It changes no
+whole-dollar figure in the dashboard or the README.

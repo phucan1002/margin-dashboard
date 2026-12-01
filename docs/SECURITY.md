@@ -74,7 +74,8 @@ anything fails (47 checks, passing after two consecutive `dbt build --target azu
 - finance sees all rows;
 - `dashboard_reader` is denied on `raw` and staging;
 - the session context cannot be changed;
-- masking works, tested with a throwaway user inside a transaction that is rolled back.
+- masking works, tested as `mask_probe`: a permanent user without login, created by
+  `security/azure_security.sql`, with `SELECT` on `raw.employees` and no `UNMASK`.
 
 On DuckDB (local development) there is no database-level security: the warehouse is a
 local file, and only the dashboard filter applies.
