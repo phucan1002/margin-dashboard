@@ -1,5 +1,10 @@
 # Southbank Homewares – margin by fulfilment location
 
+[![nightly](https://github.com/phucan1002/margin-dashboard/actions/workflows/nightly.yml/badge.svg?branch=main)](https://github.com/phucan1002/margin-dashboard/actions/workflows/nightly.yml)
+[![secret-scan](https://github.com/phucan1002/margin-dashboard/actions/workflows/secret-scan.yml/badge.svg?branch=main)](https://github.com/phucan1002/margin-dashboard/actions/workflows/secret-scan.yml)
+
+Nightly: loads data, builds on Azure SQL, reconciles to Xero and runs security checks (OIDC, no stored secrets)
+
 A margin analytics platform for **Southbank Homewares**, a fictional Melbourne homewares
 brand selling through Shopify and Amazon AU. It answers one question:
 
